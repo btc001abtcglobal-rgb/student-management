@@ -4,10 +4,13 @@ import 'package:student_management/features/academics/student_task.dart';
 import 'package:student_management/features/academics/teacher_academics_screen.dart';
 import 'package:student_management/features/academics/teacher_attendance_screen.dart';
 import 'package:student_management/features/auth/presentation/forgot_password_screen.dart';
+import 'package:student_management/features/auth/presentation/role_based_screen.dart';
 import 'package:student_management/features/auth/presentation/student_profile.dart';
 import 'package:student_management/features/auth/presentation/teacher_profile_screen.dart';
+import 'package:student_management/features/dashboard/parents_dashboard.dart';
 import 'package:student_management/features/dashboard/student_dashboard_screen.dart';
 import 'package:student_management/features/dashboard/teacher.dashbaord.dart';
+import 'package:student_management/features/navigation/parent/parent_main_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -25,7 +28,7 @@ class MyApp extends StatelessWidget {
         fontFamily: 'SF Pro', // optional
         useMaterial3: true,
       ),
-      home: const BottomNavShell(),
+      home: const TeacherHomeScreen(),
       // home: const ForgotPasswordScreen(),
     );
   }
@@ -45,7 +48,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
 
   // List of pages (you can add more later)
   static const List<Widget> _pages = <Widget>[
-    TeacherHomeScreen(),
+    AcademicsScreen(),
     TeacherAttendanceScreen(),
     TeacherAcademicsScreen(),
     TeacherProfileScreen(),
