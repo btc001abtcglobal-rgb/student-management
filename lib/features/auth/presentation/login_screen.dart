@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/auth/presentation/forgot_password_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -348,12 +348,7 @@ class _LoginScreenState extends State<LoginScreen> {
         // In your login screen's forgot password gesture detector:
         GestureDetector(
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ForgotPasswordScreen(),
-              ),
-            );
+            Navigator.pushNamed(context, AppRoutes.forgotPassword);
           },
           child: Text(
             "Forgot Password?",

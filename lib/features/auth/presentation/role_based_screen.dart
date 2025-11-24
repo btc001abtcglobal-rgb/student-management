@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/auth/presentation/login_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -76,10 +76,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
   void _navigateToLogin() {
     if (_selectedRole == null) return;
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => LoginScreen()),
-    );
+    Navigator.pushNamed(context, AppRoutes.login);
   }
 
   @override

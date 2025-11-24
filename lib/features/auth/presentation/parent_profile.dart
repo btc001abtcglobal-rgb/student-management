@@ -35,22 +35,15 @@ class _ParentProfileScreenState extends State<ParentProfileScreen> {
             SliverAppBar(
               backgroundColor: surfaceColor,
               elevation: 0,
-              title: _buildAppBar(isSmall, isTablet),
               pinned: true,
+              centerTitle: true, // ⭐ Center the title
+              automaticallyImplyLeading: false, // ⭐ Removes BACK BUTTON
               surfaceTintColor: surfaceColor,
               shadowColor: Colors.black.withOpacity(0.1),
-              actions: [
-                IconButton(
-                  icon: Icon(
-                    Icons.edit_rounded,
-                    color: primaryColor,
-                    size: isSmall ? 20 : 22,
-                  ),
-                  onPressed: () {
-                    // Navigate to edit profile
-                  },
-                ),
-              ],
+              title: _buildAppBar(isSmall, isTablet),
+
+              // ⭐ Remove actions (edit icon)
+              actions: [],
             ),
 
             // Main Content
@@ -97,39 +90,22 @@ class _ParentProfileScreenState extends State<ParentProfileScreen> {
   }
 
   Widget _buildAppBar(bool isSmall, bool isTablet) {
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Back Button
-        Container(
-          width: isSmall ? 40 : 44,
-          height: isSmall ? 40 : 44,
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: IconButton(
-            icon: Icon(
-              Icons.arrow_back_rounded,
-              color: textPrimary,
-              size: isSmall ? 20 : 22,
-            ),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            padding: EdgeInsets.zero,
-          ),
-        ),
-        SizedBox(width: isSmall ? 12 : 16),
-
-        // Title
         Text(
           'Profile',
           style: TextStyle(
-            fontSize: isSmall ? 18 : 20,
-            fontWeight: FontWeight.bold,
+            fontSize: isSmall ? 20 : 24,
+            fontWeight: FontWeight.w700,
             color: textPrimary,
+            letterSpacing: 0.5,
           ),
         ),
+
+        const SizedBox(height: 4),
+
+        // Decorative underline
       ],
     );
   }

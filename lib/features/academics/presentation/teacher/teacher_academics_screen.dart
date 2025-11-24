@@ -868,7 +868,7 @@ class _TeacherAcademicsScreenState extends State<TeacherAcademicsScreen> {
   ) {
     return Row(
       children: [
-        Container(
+        SizedBox(
           width: isSmall ? 80 : 90,
           child: Text(
             label,

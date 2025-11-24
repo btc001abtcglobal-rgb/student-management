@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/auth/presentation/login_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   final String email;
@@ -47,10 +47,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }
 
   void _handleBackToLogin() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
+    Navigator.pushReplacementNamed(context, AppRoutes.login);
   }
 
   void _handleBackToOtp() {

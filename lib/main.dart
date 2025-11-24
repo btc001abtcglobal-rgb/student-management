@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/academics/student_%20academics_screen.dart';
-import 'package:student_management/features/academics/student_task.dart';
-import 'package:student_management/features/academics/teacher_academics_screen.dart';
-import 'package:student_management/features/academics/teacher_attendance_screen.dart';
-import 'package:student_management/features/auth/presentation/forgot_password_screen.dart';
-import 'package:student_management/features/auth/presentation/role_based_screen.dart';
-import 'package:student_management/features/auth/presentation/student_profile.dart';
-import 'package:student_management/features/auth/presentation/teacher_profile_screen.dart';
-import 'package:student_management/features/dashboard/parents_dashboard.dart';
-import 'package:student_management/features/dashboard/student_dashboard_screen.dart';
-import 'package:student_management/features/dashboard/teacher.dashbaord.dart';
-import 'package:student_management/features/navigation/parent/parent_main_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
+import 'package:student_management/core/theme/app_theme.dart';
 
 void main() {
   runApp(const MyApp());
@@ -23,18 +13,17 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Student App',
-      theme: ThemeData(
-        fontFamily: 'SF Pro', // optional
-        useMaterial3: true,
-      ),
-      home: const TeacherHomeScreen(),
-      // home: const ForgotPasswordScreen(),
+      title: 'Student Management System',
+      theme: AppTheme.lightTheme,
+      initialRoute: AppRoutes.adminMain,
+      routes: AppRoutes.getRoutes(),
+      onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }
 }
 
-// This is the shell that holds the BottomNavigationBar
+// Example bottom navigation shell for future use
+// This can be used for student/parent navigation if needed
 class BottomNavShell extends StatefulWidget {
   const BottomNavShell({super.key});
 
@@ -46,12 +35,12 @@ class _BottomNavShellState extends State<BottomNavShell> {
   int _selectedIndex = 0;
   final Color primaryColor = const Color(0xFF013FC2);
 
-  // List of pages (you can add more later)
-  static const List<Widget> _pages = <Widget>[
-    AcademicsScreen(),
-    TeacherAttendanceScreen(),
-    TeacherAcademicsScreen(),
-    TeacherProfileScreen(),
+  // Placeholder pages - replace with actual screens
+  final List<Widget> _pages = const [
+    Center(child: Text('Dashboard')),
+    Center(child: Text('Academics')),
+    Center(child: Text('Tasks')),
+    Center(child: Text('Profile')),
   ];
 
   void _onItemTapped(int index) {
@@ -69,7 +58,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: const Offset(0, -4),
             ),
@@ -103,7 +92,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? primaryColor.withOpacity(0.1) // Using primaryColor
+              ? primaryColor.withValues(alpha: 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
@@ -113,9 +102,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
             Icon(
               icon,
               size: 26,
-              color: isSelected
-                  ? primaryColor // Using primaryColor
-                  : const Color(0xFF94A3B8),
+              color: isSelected ? primaryColor : const Color(0xFF94A3B8),
             ),
             const SizedBox(height: 4),
             Text(
@@ -123,9 +110,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: isSelected
-                    ? primaryColor // Using primaryColor
-                    : const Color(0xFF94A3B8),
+                color: isSelected ? primaryColor : const Color(0xFF94A3B8),
               ),
             ),
           ],

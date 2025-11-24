@@ -1119,7 +1119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         ),
-        Switch(value: value, onChanged: onChanged, activeColor: primaryColor),
+        Switch(value: value, onChanged: onChanged, activeThumbColor: primaryColor),
       ],
     );
   }

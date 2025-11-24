@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/navigation/parent/parent_nav_bar.dart';
+
 import 'package:student_management/features/navigation/parent/parent_nav_controller.dart';
 
 class ParentDashboardScreen extends StatefulWidget {
@@ -11,15 +11,58 @@ class ParentDashboardScreen extends StatefulWidget {
 
 class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   final Color primaryColor = const Color(0xFF013FC2);
-  final Color secondaryColor = const Color(0xFF667EEA);
+  final Color secondaryColor = const Color(0xFF6366F1);
   final Color backgroundColor = const Color(0xFFF8FAFC);
-  final Color textPrimary = const Color(0xFF1F2937);
-  final Color textSecondary = const Color(0xFF6B7280);
   final Color surfaceColor = Colors.white;
 
   final ParentNavController _navController = ParentNavController();
-  String _selectedStudent = 'Emma Johnson';
+  final String _selectedStudent = 'Emma Johnson';
   final List<String> _students = ['Emma Johnson', 'Noah Johnson'];
+  bool _showAIOptions = false;
+
+  // Notification data for parent
+  final List<Map<String, dynamic>> notifications = [
+    {
+      'title': 'Homework Submitted',
+      'message': 'Emma submitted Math homework',
+      'time': '10 min ago',
+      'icon': Icons.assignment_rounded,
+      'color': Color(0xFFF59E0B),
+      'isRead': false,
+    },
+    {
+      'title': 'Attendance Update',
+      'message': 'Emma was present today',
+      'time': '1 hour ago',
+      'icon': Icons.verified_user_rounded,
+      'color': Color(0xFF013FC2),
+      'isRead': false,
+    },
+    {
+      'title': 'Exam Result Published',
+      'message': 'Science test results available',
+      'time': '2 hours ago',
+      'icon': Icons.grade_rounded,
+      'color': Color(0xFF10B981),
+      'isRead': true,
+    },
+    {
+      'title': 'Parent-Teacher Meeting',
+      'message': 'Scheduled for next week',
+      'time': '5 hours ago',
+      'icon': Icons.people_rounded,
+      'color': Color(0xFF8B5CF6),
+      'isRead': true,
+    },
+    {
+      'title': 'Fee Payment Reminder',
+      'message': 'School fees due by Feb 20th',
+      'time': '1 day ago',
+      'icon': Icons.payment_rounded,
+      'color': Color(0xFFEF4444),
+      'isRead': true,
+    },
+  ];
 
   @override
   void dispose() {
@@ -27,335 +70,182 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isSmall = size.width < 360;
-    final isTablet = size.width > 600;
+  // AI FAB Methods - Same as teacher dashboard
+  void _toggleAIOptions() {
+    setState(() {
+      _showAIOptions = !_showAIOptions;
+    });
+  }
 
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      body: SafeArea(
-        child: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            // App Bar
-            SliverAppBar(
-              backgroundColor: surfaceColor,
-              elevation: 0,
-              title: _buildAppBar(isSmall, isTablet),
-              pinned: true,
-              surfaceTintColor: surfaceColor,
-              shadowColor: Colors.black.withOpacity(0.1),
+  void _askAIQuestion() {
+    _hideAIOptions();
+    _showAIChatDialog();
+  }
+
+  void _getProgressInsights() {
+    _hideAIOptions();
+    _showAIDialog(
+      'Progress Insights',
+      'I\'ll analyze your child\'s performance and provide detailed insights!',
+    );
+  }
+
+  void _getStudyTips() {
+    _hideAIOptions();
+    _showAIDialog(
+      'Study Tips',
+      'Let me suggest personalized study strategies for your child!',
+    );
+  }
+
+  void _hideAIOptions() {
+    setState(() {
+      _showAIOptions = false;
+    });
+  }
+
+  void _showAIChatDialog() {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.4),
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 500,
+              maxHeight: MediaQuery.of(context).size.height * 0.7,
             ),
-
-            // Main Content
-            SliverList(
-              delegate: SliverChildListDelegate([
-                Padding(
-                  padding: EdgeInsets.all(
-                    isSmall
-                        ? 16
-                        : isTablet
-                        ? 24
-                        : 20,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 32,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
+                    ),
                   ),
-                  child: Column(
+                  child: Row(
                     children: [
-                      // Student Profile Card
-                      _buildStudentCard(isSmall, isTablet),
-                      SizedBox(
-                        height: isSmall
-                            ? 20
-                            : isTablet
-                            ? 28
-                            : 24,
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.family_restroom_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
                       ),
-
-                      // Quick Stats
-                      _buildQuickStats(isSmall, isTablet),
-                      SizedBox(
-                        height: isSmall
-                            ? 20
-                            : isTablet
-                            ? 28
-                            : 24,
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AI Parent Assistant',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'How can I help with your child\'s education?',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-
-                      // Attendance Preview
-                      _buildAttendancePreview(isSmall, isTablet),
-                      SizedBox(height: isSmall ? 20 : 24),
-
-                      // Homework Preview
-                      _buildHomeworkPreview(isSmall, isTablet),
-                      SizedBox(height: isSmall ? 20 : 24),
-
-                      // Upcoming Exams
-                      _buildUpcomingExams(isSmall, isTablet),
-                      SizedBox(height: isSmall ? 20 : 24),
-
-                      // Recent Results
-                      _buildRecentResults(isSmall, isTablet),
-                      SizedBox(height: isSmall ? 20 : 24),
-
-                      // Fees Summary
-                      _buildFeesSummary(isSmall, isTablet),
-                      SizedBox(height: isSmall ? 20 : 24),
-
-                      // Announcements
-                      _buildAnnouncements(isSmall, isTablet),
-                      SizedBox(height: isSmall ? 20 : 24),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ]),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  // All your existing methods remain the same...
-  Widget _buildAppBar(bool isSmall, bool isTablet) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isSmall ? 20 : 24,
-        vertical: isSmall ? 12 : 16,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // TITLE
-          Text(
-            "EduParent",
-            style: TextStyle(
-              fontSize: isSmall ? 26 : 30,
-              fontWeight: FontWeight.w800,
-              color: primaryColor,
-              letterSpacing: -0.3,
-            ),
-          ),
-
-          // NOTIFICATION ICON WITH POPUP
-          GestureDetector(
-            onTap: () => _showNotificationPopup(context), // << Popup Trigger
-            child: Stack(
-              children: [
-                Icon(
-                  Icons.notifications_none_rounded,
-                  size: isSmall ? 28 : 30,
-                  color: primaryColor,
-                ),
-                Positioned(
-                  right: 2,
-                  top: 2,
-                  child: Container(
-                    width: 11,
-                    height: 11,
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// POPUP FUNCTION
-  void _showNotificationPopup(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            width: 300,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Notifications",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: primaryColor,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                _notificationItem("Homework uploaded"),
-                _notificationItem("Attendance marked"),
-                _notificationItem("New exam schedule"),
-                _notificationItem("Fee due reminder"),
-
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text("Close"),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  /// SINGLE NOTIFICATION TILE
-  Widget _notificationItem(String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          const Icon(Icons.circle, size: 8, color: Colors.blue),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStudentCard(bool isSmall, bool isTablet) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isSmall
-            ? 20
-            : isTablet
-            ? 28
-            : 24,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [primaryColor, secondaryColor],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: primaryColor.withOpacity(0.3),
-            blurRadius: 25,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Student Photo
-          Container(
-            width: isSmall
-                ? 70
-                : isTablet
-                ? 100
-                : 80,
-            height: isSmall
-                ? 70
-                : isTablet
-                ? 100
-                : 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withOpacity(0.3),
-                width: 3,
-              ),
-              image: const DecorationImage(
-                image: NetworkImage(
-                  'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=150&h=150&fit=crop&crop=face',
-                ),
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: isSmall
-                ? 16
-                : isTablet
-                ? 24
-                : 20,
-          ),
-
-          // Student Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Emma Johnson',
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 18
-                        : isTablet
-                        ? 24
-                        : 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Class 8A • Roll No: 015',
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 14
-                        : isTablet
-                        ? 16
-                        : 15,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-                SizedBox(height: isSmall ? 8 : 12),
-                GestureDetector(
-                  onTap: () {
-                    // Navigate to profile
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                // Chat Area
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
                       children: [
-                        Text(
-                          'View Profile',
-                          style: TextStyle(
-                            fontSize: isSmall ? 13 : 14,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        // AI Message
+                        _buildAIMessage(
+                          'Hello! I\'m your AI parent assistant. I can help you with:\n\n• Understanding your child\'s progress\n• Study tips and strategies\n• Homework assistance guidance\n• Communication with teachers\n• Educational resource recommendations',
                         ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          color: Colors.white,
-                          size: 14,
+                        const Spacer(),
+
+                        // Input Area
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                    hintText:
+                                        "Ask me about your child's education...",
+                                    hintStyle: const TextStyle(
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                    border: InputBorder.none,
+                                  ),
+                                  maxLines: null,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: primaryColor,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: const Icon(
+                                  Icons.send_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -364,1149 +254,1616 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
               ],
             ),
           ),
-
-          // QR Code Icon
-          Container(
-            width: isSmall
-                ? 44
-                : isTablet
-                ? 56
-                : 48,
-            height: isSmall
-                ? 44
-                : isTablet
-                ? 56
-                : 48,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.qr_code_rounded,
-              color: Colors.white,
-              size: isSmall ? 20 : 24,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildQuickStats(bool isSmall, bool isTablet) {
-    final crossAxisCount = isTablet ? 4 : 2;
-    final childAspectRatio = isTablet ? 1.0 : 1.1;
-
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: crossAxisCount,
-      crossAxisSpacing: isSmall
-          ? 12
-          : isTablet
-          ? 16
-          : 16,
-      mainAxisSpacing: isSmall
-          ? 12
-          : isTablet
-          ? 16
-          : 16,
-      childAspectRatio: childAspectRatio,
-      children: [
-        _buildStatTile(
-          'Attendance',
-          'Present Today',
-          Icons.check_circle_rounded,
-          const Color(0xFF10B981),
-          '95%',
-          isSmall,
-          isTablet,
-        ),
-        _buildStatTile(
-          'Homework',
-          '3 Pending',
-          Icons.assignment_rounded,
-          const Color(0xFFF59E0B),
-          'View',
-          isSmall,
-          isTablet,
-        ),
-        _buildStatTile(
-          'Upcoming Exams',
-          '2 This Week',
-          Icons.quiz_rounded,
-          const Color(0xFF8B5CF6),
-          'Prepare',
-          isSmall,
-          isTablet,
-        ),
-        _buildStatTile(
-          'Recent Results',
-          'Math: 92%',
-          Icons.insights_rounded,
-          const Color(0xFFEF4444),
-          'View All',
-          isSmall,
-          isTablet,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatTile(
-    String title,
-    String subtitle,
-    IconData icon,
-    Color color,
-    String status,
-    bool isSmall,
-    bool isTablet,
-  ) {
+  Widget _buildAIMessage(String message) {
     return Container(
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            // Navigate to respective module
-          },
-          child: Padding(
-            padding: EdgeInsets.all(
-              isSmall
-                  ? 16
-                  : isTablet
-                  ? 20
-                  : 20,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: color,
-                        size: isSmall
-                            ? 20
-                            : isTablet
-                            ? 24
-                            : 22,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        status,
-                        style: TextStyle(
-                          fontSize: isSmall
-                              ? 10
-                              : isTablet
-                              ? 12
-                              : 11,
-                          color: color,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 14
-                        : isTablet
-                        ? 16
-                        : 15,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 12
-                        : isTablet
-                        ? 14
-                        : 13,
-                    color: textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAttendancePreview(bool isSmall, bool isTablet) {
-    return _buildSectionCard(
-      title: 'Attendance',
-      icon: Icons.calendar_today_rounded,
-      iconColor: const Color(0xFF10B981),
-      child: Column(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Attendance bars
-          Row(
-            children: [
-              _buildAttendanceDay('M', true, isSmall, isTablet),
-              _buildAttendanceDay('T', true, isSmall, isTablet),
-              _buildAttendanceDay('W', true, isSmall, isTablet),
-              _buildAttendanceDay('T', false, isSmall, isTablet),
-              _buildAttendanceDay('F', true, isSmall, isTablet),
-              if (isTablet) ...[
-                _buildAttendanceDay('S', false, isSmall, isTablet),
-              ],
-            ],
-          ),
-          SizedBox(
-            height: isSmall
-                ? 12
-                : isTablet
-                ? 16
-                : 16,
-          ),
-
-          Text(
-            'This Week: 4/5 days (80%)',
-            style: TextStyle(
-              fontSize: isSmall
-                  ? 13
-                  : isTablet
-                  ? 15
-                  : 14,
-              color: textSecondary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-      isSmall: isSmall,
-      isTablet: isTablet,
-    );
-  }
-
-  Widget _buildAttendanceDay(
-    String day,
-    bool present,
-    bool isSmall,
-    bool isTablet,
-  ) {
-    return Expanded(
-      child: Column(
-        children: [
           Container(
-            width: double.infinity,
-            height: isSmall
-                ? 24
-                : isTablet
-                ? 32
-                : 28,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: present
-                  ? const Color(0xFF10B981)
-                  : const Color(0xFFEF4444),
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            day,
-            style: TextStyle(
-              fontSize: isSmall
-                  ? 11
-                  : isTablet
-                  ? 13
-                  : 12,
-              color: textSecondary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHomeworkPreview(bool isSmall, bool isTablet) {
-    final homeworkItems = [
-      {
-        'subject': 'Mathematics',
-        'due': 'Due Tomorrow',
-        'topic': 'Algebra Practice',
-      },
-      {
-        'subject': 'Science',
-        'due': 'Due Feb 15',
-        'topic': 'Physics Lab Report',
-      },
-    ];
-
-    return _buildSectionCard(
-      title: 'Homework',
-      icon: Icons.assignment_rounded,
-      iconColor: const Color(0xFFF59E0B),
-      child: Column(
-        children: homeworkItems
-            .map(
-              (item) => Padding(
-                padding: EdgeInsets.only(
-                  bottom: isSmall
-                      ? 8
-                      : isTablet
-                      ? 12
-                      : 12,
-                ),
-                child: _buildHomeworkItem(item, isSmall, isTablet),
-              ),
-            )
-            .toList(),
-      ),
-      isSmall: isSmall,
-      isTablet: isTablet,
-    );
-  }
-
-  Widget _buildHomeworkItem(
-    Map<String, String> item,
-    bool isSmall,
-    bool isTablet,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isSmall
-            ? 12
-            : isTablet
-            ? 16
-            : 16,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            height: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF59E0B).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: primaryColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              Icons.assignment_rounded,
-              color: const Color(0xFFF59E0B),
-              size: isSmall
-                  ? 18
-                  : isTablet
-                  ? 22
-                  : 20,
+              Icons.family_restroom_rounded,
+              color: primaryColor,
+              size: 20,
             ),
           ),
-          SizedBox(
-            width: isSmall
-                ? 12
-                : isTablet
-                ? 16
-                : 16,
-          ),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item['subject']!,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 14
-                        : isTablet
-                        ? 16
-                        : 15,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item['topic']!,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 12
-                        : isTablet
-                        ? 14
-                        : 13,
-                    color: textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              item['due']!,
-              style: TextStyle(
-                fontSize: isSmall
-                    ? 10
-                    : isTablet
-                    ? 12
-                    : 11,
-                color: const Color(0xFF92400E),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildUpcomingExams(bool isSmall, bool isTablet) {
-    final exams = [
-      {
-        'subject': 'Mathematics',
-        'date': 'Feb 20, 2024',
-        'time': '10:00 AM',
-        'type': 'Unit Test',
-      },
-      {
-        'subject': 'Science',
-        'date': 'Feb 22, 2024',
-        'time': '11:30 AM',
-        'type': 'Practical',
-      },
-    ];
-
-    return _buildSectionCard(
-      title: 'Upcoming Exams',
-      icon: Icons.quiz_rounded,
-      iconColor: const Color(0xFF8B5CF6),
-      child: Column(
-        children: exams
-            .map(
-              (exam) => Padding(
-                padding: EdgeInsets.only(
-                  bottom: isSmall
-                      ? 12
-                      : isTablet
-                      ? 16
-                      : 16,
-                ),
-                child: _buildExamItem(exam, isSmall, isTablet),
-              ),
-            )
-            .toList(),
-      ),
-      isSmall: isSmall,
-      isTablet: isTablet,
-    );
-  }
-
-  Widget _buildExamItem(Map<String, String> exam, bool isSmall, bool isTablet) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isSmall
-            ? 12
-            : isTablet
-            ? 16
-            : 16,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            height: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.quiz_rounded,
-              color: const Color(0xFF8B5CF6),
-              size: isSmall
-                  ? 18
-                  : isTablet
-                  ? 22
-                  : 20,
-            ),
-          ),
-          SizedBox(
-            width: isSmall
-                ? 12
-                : isTablet
-                ? 16
-                : 16,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  exam['subject']!,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 14
-                        : isTablet
-                        ? 16
-                        : 15,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${exam['type']!} • ${exam['date']!}',
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 12
-                        : isTablet
-                        ? 14
-                        : 13,
-                    color: textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  exam['time']!,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 11
-                        : isTablet
-                        ? 13
-                        : 12,
-                    color: textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentResults(bool isSmall, bool isTablet) {
-    final results = [
-      {
-        'subject': 'Mathematics',
-        'score': '92%',
-        'grade': 'A',
-        'date': 'Feb 15',
-      },
-      {'subject': 'Science', 'score': '85%', 'grade': 'B+', 'date': 'Feb 10'},
-      {'subject': 'English', 'score': '88%', 'grade': 'A-', 'date': 'Feb 8'},
-    ];
-
-    return _buildSectionCard(
-      title: 'Recent Results',
-      icon: Icons.insights_rounded,
-      iconColor: const Color(0xFFEF4444),
-      child: Column(
-        children: results
-            .map(
-              (result) => Padding(
-                padding: EdgeInsets.only(
-                  bottom: isSmall
-                      ? 8
-                      : isTablet
-                      ? 12
-                      : 12,
-                ),
-                child: _buildResultItem(result, isSmall, isTablet),
-              ),
-            )
-            .toList(),
-      ),
-      isSmall: isSmall,
-      isTablet: isTablet,
-    );
-  }
-
-  Widget _buildResultItem(
-    Map<String, String> result,
-    bool isSmall,
-    bool isTablet,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isSmall
-            ? 12
-            : isTablet
-            ? 16
-            : 16,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  result['subject']!,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 14
-                        : isTablet
-                        ? 16
-                        : 15,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Score: ${result['score']!} • ${result['date']!}',
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 12
-                        : isTablet
-                        ? 14
-                        : 13,
-                    color: textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              result['grade']!,
-              style: TextStyle(
-                fontSize: isSmall
-                    ? 12
-                    : isTablet
-                    ? 14
-                    : 13,
-                color: const Color(0xFF065F46),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFeesSummary(bool isSmall, bool isTablet) {
-    return _buildSectionCard(
-      title: 'Fees',
-      icon: Icons.payment_rounded,
-      iconColor: primaryColor,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Pending Amount',
-            style: TextStyle(
-              fontSize: isSmall
-                  ? 13
-                  : isTablet
-                  ? 15
-                  : 14,
-              color: textSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '₹2,500',
-            style: TextStyle(
-              fontSize: isSmall
-                  ? 18
-                  : isTablet
-                  ? 22
-                  : 20,
-              fontWeight: FontWeight.bold,
-              color: textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Due by Feb 20, 2024',
-            style: TextStyle(
-              fontSize: isSmall
-                  ? 12
-                  : isTablet
-                  ? 14
-                  : 13,
-              color: const Color(0xFFEF4444),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          SizedBox(
-            height: isSmall
-                ? 12
-                : isTablet
-                ? 16
-                : 16,
-          ),
-          SizedBox(
-            width: double.infinity,
-            height: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            child: ElevatedButton(
-              onPressed: () {
-                // Pay fees
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                'Pay Now',
-                style: TextStyle(
-                  fontSize: isSmall
-                      ? 13
-                      : isTablet
-                      ? 15
-                      : 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      isSmall: isSmall,
-      isTablet: isTablet,
-    );
-  }
-
-  Widget _buildAnnouncements(bool isSmall, bool isTablet) {
-    final announcements = [
-      {'title': 'Annual Sports Day', 'date': 'Feb 25, 2024', 'urgent': true},
-      {
-        'title': 'Parent-Teacher Meeting',
-        'date': 'Mar 5, 2024',
-        'urgent': false,
-      },
-    ];
-
-    return _buildSectionCard(
-      title: 'Announcements',
-      icon: Icons.campaign_rounded,
-      iconColor: const Color(0xFFF59E0B),
-      child: Column(
-        children: announcements
-            .map(
-              (announcement) => Padding(
-                padding: EdgeInsets.only(
-                  bottom: isSmall
-                      ? 8
-                      : isTablet
-                      ? 12
-                      : 12,
-                ),
-                child: _buildAnnouncementItem(announcement, isSmall, isTablet),
-              ),
-            )
-            .toList(),
-      ),
-      isSmall: isSmall,
-      isTablet: isTablet,
-    );
-  }
-
-  Widget _buildAnnouncementItem(
-    Map<String, dynamic> announcement,
-    bool isSmall,
-    bool isTablet,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isSmall
-            ? 12
-            : isTablet
-            ? 16
-            : 16,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            height: isSmall
-                ? 36
-                : isTablet
-                ? 44
-                : 40,
-            decoration: BoxDecoration(
-              color: (announcement['urgent'] as bool)
-                  ? const Color(0xFFFEF3C7)
-                  : const Color(0xFFF59E0B).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.campaign_rounded,
-              color: (announcement['urgent'] as bool)
-                  ? const Color(0xFFD97706)
-                  : const Color(0xFFF59E0B),
-              size: isSmall
-                  ? 18
-                  : isTablet
-                  ? 22
-                  : 20,
-            ),
-          ),
-          SizedBox(
-            width: isSmall
-                ? 12
-                : isTablet
-                ? 16
-                : 16,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  announcement['title'] as String,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 14
-                        : isTablet
-                        ? 16
-                        : 15,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  announcement['date'] as String,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 12
-                        : isTablet
-                        ? 14
-                        : 13,
-                    color: textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (announcement['urgent'] as bool) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: Container(
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF3C7),
-                borderRadius: BorderRadius.circular(6),
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                'URGENT',
-                style: TextStyle(
-                  fontSize: isSmall
-                      ? 9
-                      : isTablet
-                      ? 11
-                      : 10,
-                  color: const Color(0xFF92400E),
-                  fontWeight: FontWeight.w700,
+                message,
+                style: const TextStyle(
+                  color: Color(0xFF1E293B),
+                  fontSize: 14,
+                  height: 1.4,
                 ),
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSectionCard({
-    required String title,
-    required IconData icon,
-    required Color iconColor,
-    required Widget child,
-    required bool isSmall,
-    required bool isTablet,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(
-        isSmall
-            ? 16
-            : isTablet
-            ? 20
-            : 20,
-      ),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  icon,
-                  color: iconColor,
-                  size: isSmall
-                      ? 16
-                      : isTablet
-                      ? 20
-                      : 18,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 15
-                        : isTablet
-                        ? 18
-                        : 16,
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  // Navigate to full section
-                },
-                child: Text(
-                  'View All',
-                  style: TextStyle(
-                    fontSize: isSmall
-                        ? 13
-                        : isTablet
-                        ? 15
-                        : 14,
-                    color: primaryColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: isSmall
-                ? 12
-                : isTablet
-                ? 16
-                : 16,
-          ),
-          child,
-        ],
-      ),
-    );
-  }
-
-  void _showStudentSelector() {
-    showModalBottomSheet(
+  void _showAIDialog(String title, String message) {
+    showDialog(
       context: context,
-      backgroundColor: surfaceColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
-                  borderRadius: BorderRadius.circular(2),
+      barrierColor: Colors.black.withOpacity(0.4),
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(maxWidth: 400),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 32,
+                  offset: const Offset(0, 8),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Select Student',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: textPrimary,
-                ),
-              ),
-              const SizedBox(height: 16),
-              ..._students
-                  .map(
-                    (student) => ListTile(
-                      leading: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          gradient: LinearGradient(
-                            colors: [primaryColor, secondaryColor],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          image: const DecorationImage(
-                            image: NetworkImage(
-                              'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=100&h=100&fit=crop&crop=face',
-                            ),
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        student,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: textPrimary,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Class 8A • Roll No: 015',
-                        style: TextStyle(color: textSecondary),
-                      ),
-                      trailing: _selectedStudent == student
-                          ? Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [primaryColor, secondaryColor],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.check_rounded,
-                                color: Colors.white,
-                                size: 16,
-                              ),
-                            )
-                          : null,
-                      onTap: () {
-                        setState(() {
-                          _selectedStudent = student;
-                        });
-                        Navigator.pop(context);
-                      },
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
                     ),
-                  )
-                  .toList(),
-            ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.auto_awesome_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Content
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 80,
+                        height: 80,
+                        decoration: BoxDecoration(
+                          color: primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          Icons.family_restroom_rounded,
+                          color: primaryColor,
+                          size: 40,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        message,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          color: Color(0xFF64748B),
+                          height: 1.4,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                side: BorderSide(color: primaryColor),
+                              ),
+                              child: Text(
+                                'Cancel',
+                                style: TextStyle(
+                                  color: primaryColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () => Navigator.pop(context),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primaryColor,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: const Text(
+                                'Continue',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
+  }
+
+  // NOTIFICATION POPUP METHOD - Same as teacher dashboard
+  void _showNotificationsPopup(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isSmall = size.width < 360;
+    final isTablet = size.width > 600;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.4),
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(isSmall ? 16 : 20),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: isTablet ? 500 : double.infinity,
+              maxHeight: size.height * 0.8,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 32,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Container(
+                  padding: EdgeInsets.all(isSmall ? 20 : 24),
+                  decoration: BoxDecoration(
+                    color: primaryColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.notifications_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Notifications',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: isSmall ? 18 : 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${notifications.where((n) => !n['isRead']).length} unread messages',
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.9),
+                                fontSize: isSmall ? 13 : 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Notifications List
+                Expanded(
+                  child: notifications.isEmpty
+                      ? _buildEmptyNotifications(isSmall)
+                      : ListView.builder(
+                          padding: EdgeInsets.zero,
+                          itemCount: notifications.length,
+                          itemBuilder: (context, index) {
+                            final notification = notifications[index];
+                            return _buildNotificationItem(
+                              notification,
+                              isSmall,
+                              index == notifications.length - 1,
+                            );
+                          },
+                        ),
+                ),
+
+                // Footer
+                Container(
+                  padding: EdgeInsets.all(isSmall ? 16 : 20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(24),
+                      bottomRight: Radius.circular(24),
+                    ),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Swipe to dismiss',
+                          style: TextStyle(
+                            color: const Color(0xFF64748B),
+                            fontSize: isSmall ? 12 : 13,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'Mark all as read',
+                          style: TextStyle(
+                            color: primaryColor,
+                            fontSize: isSmall ? 12 : 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // EMPTY NOTIFICATIONS WIDGET - Same as teacher dashboard
+  Widget _buildEmptyNotifications(bool isSmall) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(isSmall ? 40 : 60),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: isSmall ? 80 : 100,
+              height: isSmall ? 80 : 100,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                Icons.notifications_off_rounded,
+                color: const Color(0xFF94A3B8),
+                size: isSmall ? 40 : 50,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'No Notifications',
+              style: TextStyle(
+                fontSize: isSmall ? 16 : 18,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'You\'re all caught up!',
+              style: TextStyle(
+                fontSize: isSmall ? 13 : 14,
+                color: const Color(0xFF64748B),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // NOTIFICATION ITEM WIDGET - Same as teacher dashboard
+  Widget _buildNotificationItem(
+    Map<String, dynamic> notification,
+    bool isSmall,
+    bool isLast,
+  ) {
+    return Container(
+      margin: EdgeInsets.only(
+        left: isSmall ? 16 : 20,
+        right: isSmall ? 16 : 20,
+        top: isSmall ? 12 : 16,
+        bottom: isLast ? (isSmall ? 12 : 16) : 0,
+      ),
+      padding: EdgeInsets.all(isSmall ? 14 : 16),
+      decoration: BoxDecoration(
+        color: notification['isRead']
+            ? const Color(0xFFF8FAFC)
+            : primaryColor.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: notification['isRead']
+              ? const Color(0xFFE2E8F0)
+              : primaryColor.withOpacity(0.2),
+          width: notification['isRead'] ? 1 : 1.5,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Icon
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: notification['color'].withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              notification['icon'],
+              color: notification['color'],
+              size: isSmall ? 18 : 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+
+          // Content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        notification['title'],
+                        style: TextStyle(
+                          fontSize: isSmall ? 14 : 15,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF1E293B),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (!notification['isRead'])
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: primaryColor,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  notification['message'],
+                  style: TextStyle(
+                    fontSize: isSmall ? 12 : 13,
+                    color: const Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: isSmall ? 12 : 14,
+                      color: const Color(0xFF94A3B8),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      notification['time'],
+                      style: TextStyle(
+                        fontSize: isSmall ? 11 : 12,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (notification['isRead'])
+                      Text(
+                        'Read',
+                        style: TextStyle(
+                          fontSize: isSmall ? 11 : 12,
+                          color: const Color(0xFF10B981),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final isSmall = size.width < 360;
+    final isMedium = size.width < 400;
+    final isLarge = size.width > 600;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                // Header - Same structure as teacher dashboard
+                _buildHeader(isSmall, isMedium),
+
+                // Main Content
+                Expanded(
+                  child: CustomScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    slivers: [
+                      // Student Profile Card - Added from old code
+                      _buildStudentProfileCard(isSmall, isMedium),
+
+                      // Stats Overview - Same as teacher dashboard
+                      _buildStatsOverview(isSmall, isMedium),
+
+                      // Quick Actions - Same as teacher dashboard
+                      _buildQuickActions(isSmall, isMedium),
+
+                      // Today's Schedule
+                      _buildTodaysSchedule(isSmall, isMedium),
+
+                      // Recent Activities - Same as teacher dashboard
+                      _buildRecentActivities(isSmall, isMedium),
+
+                      // Bottom Padding
+                      const SliverToBoxAdapter(child: SizedBox(height: 80)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            // AI Floating Action Button with Options - Same as teacher dashboard
+            _buildAIFloatingActionButton(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // STUDENT PROFILE CARD - From your old code
+  Widget _buildStudentProfileCard(bool isSmall, bool isMedium) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        isSmall ? 20 : 24,
+        20,
+        isSmall ? 20 : 24,
+        16,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(isSmall ? 20 : 24),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [primaryColor, secondaryColor],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: primaryColor.withOpacity(0.3),
+                blurRadius: 25,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              // Student Photo
+              Container(
+                width: isSmall ? 70 : 80,
+                height: isSmall ? 70 : 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 3,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                  image: const DecorationImage(
+                    image: NetworkImage(
+                      'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=150&h=150&fit=crop&crop=face',
+                    ),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              SizedBox(width: isSmall ? 16 : 20),
+
+              // Student Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Emma Johnson',
+                      style: TextStyle(
+                        fontSize: isSmall ? 18 : 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: -0.3,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Class 8A • Roll No: 015',
+                      style: TextStyle(
+                        fontSize: isSmall ? 13 : 14,
+                        color: Colors.white.withOpacity(0.9),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: isSmall ? 12 : 16),
+                    Row(
+                      children: [
+                        // View Profile Button
+                        GestureDetector(
+                          onTap: () {
+                            // Navigate to profile
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'View Profile',
+                                  style: TextStyle(
+                                    fontSize: isSmall ? 12 : 13,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Colors.white,
+                                  size: 14,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        // QR Code Icon
+                        Container(
+                          width: isSmall ? 44 : 48,
+                          height: isSmall ? 44 : 48,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            Icons.qr_code_rounded,
+                            color: Colors.white,
+                            size: isSmall ? 20 : 24,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // AI FLOATING ACTION BUTTON - Same as teacher dashboard
+  Widget _buildAIFloatingActionButton() {
+    return Positioned(
+      bottom: 20,
+      right: 20,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // AI Options Menu
+          if (_showAIOptions) ...[
+            _buildAIOptionButton(
+              icon: Icons.chat_rounded,
+              label: 'Ask AI',
+              onTap: _askAIQuestion,
+              delay: 3,
+            ),
+            const SizedBox(height: 12),
+            _buildAIOptionButton(
+              icon: Icons.insights_rounded,
+              label: 'Progress',
+              onTap: _getProgressInsights,
+              delay: 2,
+            ),
+            const SizedBox(height: 12),
+            _buildAIOptionButton(
+              icon: Icons.school_rounded,
+              label: 'Study Tips',
+              onTap: _getStudyTips,
+              delay: 1,
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // Main AI FAB
+          GestureDetector(
+            onTap: _toggleAIOptions,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: primaryColor.withOpacity(0.4),
+                    blurRadius: _showAIOptions ? 20 : 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: AnimatedRotation(
+                duration: const Duration(milliseconds: 300),
+                turns: _showAIOptions ? 0.125 : 0,
+                child: Icon(
+                  _showAIOptions
+                      ? Icons.close_rounded
+                      : Icons.family_restroom_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAIOptionButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    required int delay,
+  }) {
+    return AnimatedOpacity(
+      duration: Duration(milliseconds: 200 + (delay * 100)),
+      opacity: _showAIOptions ? 1 : 0,
+      child: AnimatedSlide(
+        duration: Duration(milliseconds: 200 + (delay * 100)),
+        offset: _showAIOptions ? Offset.zero : const Offset(0, 1),
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: primaryColor, size: 20),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Color(0xFF1E293B),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // HEADER - Same structure as teacher dashboard
+  Widget _buildHeader(bool isSmall, bool isMedium) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isSmall ? 20 : 24,
+        vertical: 18,
+      ),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: const BorderRadius.only(
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Student Info (replaces teacher name)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Good Morning!",
+                  style: TextStyle(
+                    fontSize: isSmall ? 13 : 14,
+                    color: const Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  "Parent Dashboard",
+                  style: TextStyle(
+                    fontSize: isSmall ? 17 : 19,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(width: 16),
+
+          // Notification Icon
+          _iconButton(
+            icon: Icons.notifications_none_rounded,
+            isSmall: isSmall,
+            onTap: () => _showNotificationsPopup(context),
+          ),
+
+          const SizedBox(width: 10),
+
+          // Chat Icon
+          _iconButton(
+            icon: Icons.chat_bubble_outline_rounded,
+            isSmall: isSmall,
+            onTap: () {
+              // Navigate to Parent Chat Screen
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ICON BUTTON - Same as teacher dashboard
+  Widget _iconButton({
+    required IconData icon,
+    required bool isSmall,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      width: isSmall ? 44 : 48,
+      height: isSmall ? 44 : 48,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: IconButton(
+        icon: Icon(
+          icon,
+          color: const Color(0xFF475569),
+          size: isSmall ? 20 : 22,
+        ),
+        onPressed: onTap,
+      ),
+    );
+  }
+
+  // STATS OVERVIEW - Same structure as teacher dashboard
+  Widget _buildStatsOverview(bool isSmall, bool isMedium) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        isSmall ? 20 : 24,
+        16,
+        isSmall ? 20 : 24,
+        16,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Column(
+          children: [
+            // Header
+            Row(
+              children: [
+                Text(
+                  "Today's Overview",
+                  style: TextStyle(
+                    fontSize: isSmall ? 18 : 20,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: primaryColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Today',
+                    style: TextStyle(
+                      fontSize: isSmall ? 12 : 13,
+                      color: primaryColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Stats Grid
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.2,
+              children: [
+                _buildStatCard(
+                  'Attendance',
+                  '95%',
+                  Icons.verified_user_rounded,
+                  primaryColor,
+                  'Present today',
+                  isSmall,
+                ),
+                _buildStatCard(
+                  'Homework',
+                  '3',
+                  Icons.assignment_rounded,
+                  const Color(0xFFF59E0B),
+                  'Pending tasks',
+                  isSmall,
+                ),
+                _buildStatCard(
+                  'Performance',
+                  '88%',
+                  Icons.trending_up_rounded,
+                  const Color(0xFF10B981),
+                  'Average score',
+                  isSmall,
+                ),
+                _buildStatCard(
+                  'Messages',
+                  '5',
+                  Icons.message_rounded,
+                  const Color(0xFFEC4899),
+                  'From teachers',
+                  isSmall,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+    String subtitle,
+    bool isSmall,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Icon and Title
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: color, size: isSmall ? 18 : 20),
+                ),
+                const Spacer(),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: isSmall ? 16 : 20,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Title
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: isSmall ? 14 : 15,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 4),
+
+            // Subtitle
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: isSmall ? 11 : 12,
+                color: const Color(0xFF64748B),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // QUICK ACTIONS - Same structure as teacher dashboard
+  Widget _buildQuickActions(bool isSmall, bool isMedium) {
+    final actions = [
+      {
+        'icon': Icons.assignment_rounded,
+        'label': 'Homework',
+        'color': const Color(0xFFF59E0B),
+      },
+      {
+        'icon': Icons.grade_rounded,
+        'label': 'Results',
+        'color': const Color(0xFF10B981),
+      },
+      {
+        'icon': Icons.schedule_rounded,
+        'label': 'Schedule',
+        'color': primaryColor,
+      },
+      {
+        'icon': Icons.people_rounded,
+        'label': 'Teachers',
+        'color': const Color(0xFF6366F1),
+      },
+      {
+        'icon': Icons.payment_rounded,
+        'label': 'Fees',
+        'color': const Color(0xFFEC4899),
+      },
+      {
+        'icon': Icons.calendar_today_rounded,
+        'label': 'Events',
+        'color': const Color(0xFF8B5CF6),
+      },
+    ];
+
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        isSmall ? 20 : 24,
+        16,
+        isSmall ? 20 : 24,
+        16,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Quick Actions",
+              style: TextStyle(
+                fontSize: isSmall ? 18 : 20,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 3,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 0.9,
+              children: actions.map((action) {
+                return Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {},
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: surfaceColor,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: (action['color'] as Color).withOpacity(
+                                0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              action['icon'] as IconData,
+                              color: action['color'] as Color,
+                              size: isSmall ? 22 : 24,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            action['label'] as String,
+                            style: TextStyle(
+                              fontSize: isSmall ? 11 : 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF1E293B),
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // TODAY'S SCHEDULE - Adapted for parent view
+  Widget _buildTodaysSchedule(bool isSmall, bool isMedium) {
+    final schedule = [
+      {
+        'time': '08:00',
+        'subject': 'Mathematics',
+        'class': 'Class 8A',
+        'room': 'Room 301',
+        'type': 'Lecture',
+        'isCurrent': false,
+      },
+      {
+        'time': '09:00',
+        'subject': 'Science',
+        'class': 'Class 8A',
+        'room': 'Lab 2',
+        'type': 'Practical',
+        'isCurrent': true,
+      },
+      {
+        'time': '10:30',
+        'subject': 'English',
+        'class': 'Class 8A',
+        'room': 'Room 205',
+        'type': 'Lecture',
+        'isCurrent': false,
+      },
+      {
+        'time': '11:30',
+        'subject': 'Social Studies',
+        'class': 'Class 8A',
+        'room': 'Room 301',
+        'type': 'Lecture',
+        'isCurrent': false,
+      },
+    ];
+
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        isSmall ? 20 : 24,
+        16,
+        isSmall ? 20 : 24,
+        16,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  "Today's Schedule",
+                  style: TextStyle(
+                    fontSize: isSmall ? 18 : 20,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'View All',
+                  style: TextStyle(
+                    fontSize: isSmall ? 13 : 14,
+                    color: primaryColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            ...schedule.map((classItem) {
+              final isCurrent = classItem['isCurrent'] as bool;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: surfaceColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: isCurrent
+                      ? Border.all(color: primaryColor.withOpacity(0.3))
+                      : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Time
+                    Container(
+                      width: 60,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isCurrent
+                            ? primaryColor.withOpacity(0.1)
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            classItem['time'] as String,
+                            style: TextStyle(
+                              fontSize: isSmall ? 13 : 14,
+                              fontWeight: FontWeight.bold,
+                              color: isCurrent
+                                  ? primaryColor
+                                  : const Color(0xFF1E293B),
+                            ),
+                          ),
+                          Text(
+                            '45 min',
+                            style: TextStyle(
+                              fontSize: isSmall ? 10 : 11,
+                              color: isCurrent
+                                  ? primaryColor.withOpacity(0.8)
+                                  : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Class Info
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                classItem['subject'] as String,
+                                style: TextStyle(
+                                  fontSize: isSmall ? 15 : 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF1E293B),
+                                ),
+                              ),
+                              if (isCurrent) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: primaryColor.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    'NOW',
+                                    style: TextStyle(
+                                      fontSize: isSmall ? 10 : 11,
+                                      color: primaryColor,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${classItem['class']} • ${classItem['room']}',
+                            style: TextStyle(
+                              fontSize: isSmall ? 12 : 13,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              classItem['type'] as String,
+                              style: TextStyle(
+                                fontSize: isSmall ? 10 : 11,
+                                color: const Color(0xFF64748B),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Action Button
+                    IconButton(
+                      icon: Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: isSmall ? 16 : 18,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // RECENT ACTIVITIES - Same structure as teacher dashboard
+  Widget _buildRecentActivities(bool isSmall, bool isMedium) {
+    final activities = [
+      {
+        'type': 'homework',
+        'title': 'Math Homework Submitted',
+        'description': 'Algebra assignment completed',
+        'time': '2 hours ago',
+        'color': const Color(0xFFF59E0B),
+      },
+      {
+        'type': 'attendance',
+        'title': 'Attendance Marked',
+        'description': 'Present for all classes today',
+        'time': '4 hours ago',
+        'color': const Color(0xFF10B981),
+      },
+      {
+        'type': 'result',
+        'title': 'Science Test Result',
+        'description': 'Scored 85% - Great improvement!',
+        'time': '1 day ago',
+        'color': primaryColor,
+      },
+      {
+        'type': 'announcement',
+        'title': 'Sports Day Announcement',
+        'description': 'Annual sports day next week',
+        'time': '2 days ago',
+        'color': const Color(0xFFEC4899),
+      },
+    ];
+
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        isSmall ? 20 : 24,
+        16,
+        isSmall ? 20 : 24,
+        16,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  "Recent Activities",
+                  style: TextStyle(
+                    fontSize: isSmall ? 18 : 20,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'See All',
+                  style: TextStyle(
+                    fontSize: isSmall ? 13 : 14,
+                    color: primaryColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            ...activities.map((activity) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: surfaceColor,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Icon
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: (activity['color'] as Color).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        _getActivityIcon(activity['type'] as String),
+                        color: activity['color'] as Color,
+                        size: isSmall ? 18 : 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Content
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            activity['title'] as String,
+                            style: TextStyle(
+                              fontSize: isSmall ? 14 : 15,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF1E293B),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            activity['description'] as String,
+                            style: TextStyle(
+                              fontSize: isSmall ? 12 : 13,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            activity['time'] as String,
+                            style: TextStyle(
+                              fontSize: isSmall ? 10 : 11,
+                              color: const Color(0xFF94A3B8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _getActivityIcon(String type) {
+    switch (type) {
+      case 'homework':
+        return Icons.assignment_rounded;
+      case 'attendance':
+        return Icons.verified_user_rounded;
+      case 'result':
+        return Icons.grade_rounded;
+      case 'announcement':
+        return Icons.announcement_rounded;
+      default:
+        return Icons.notifications_rounded;
+    }
   }
 }

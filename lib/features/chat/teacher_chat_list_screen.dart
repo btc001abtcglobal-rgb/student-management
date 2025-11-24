@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/chat/teacher_chat_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class TeacherChatListScreen extends StatefulWidget {
   const TeacherChatListScreen({super.key});
@@ -410,11 +410,6 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
   }
 
   void _navigateToChat(Map<String, dynamic> chat) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TeacherChatScreen(chatData: chat),
-      ),
-    );
+    Navigator.pushNamed(context, AppRoutes.teacherChat, arguments: chat);
   }
 }

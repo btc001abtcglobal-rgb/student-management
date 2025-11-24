@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/auth/presentation/teacher_edit_profile_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class TeacherProfileScreen extends StatefulWidget {
   const TeacherProfileScreen({super.key});
@@ -591,7 +591,7 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: primaryColor, // Using primary color
+          activeThumbColor: primaryColor, // Using primary color
         ),
       ],
     );
@@ -602,12 +602,7 @@ class _TeacherProfileScreenState extends State<TeacherProfileScreen> {
       children: [
         ElevatedButton(
           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const TeacherEditProfileScreen(),
-              ),
-            );
+            Navigator.pushNamed(context, AppRoutes.teacherEditProfile);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: primaryColor, // Using primary color

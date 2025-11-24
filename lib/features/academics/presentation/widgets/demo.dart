@@ -10,10 +10,21 @@ class TeacherAttendanceScreen extends StatefulWidget {
 
 class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   final Color primaryColor = const Color(0xFF013FC2);
-  final Color backgroundColor = const Color(0xFFF8FAFC);
+  final Color backgroundColor = const Color(
+    0xFFF8FAFC,
+  ); // Replace these variables:
+  String _selectedSession = 'Morning';
+  final List<String> _sessions = ['Morning', 'Afternoon'];
+
+  // Remove these:
+  // String _selectedSubject = 'Mathematics';
+  // final List<String> _subjects = ['Mathematics', 'Science', 'English', 'Physics', 'Chemistry'];
+  // String _selectedPeriod = 'Period 1 (08:00 - 08:45)';
+  // final List<String> _periods = ['Period 1 (08:00 - 08:45)', 'Period 2 (08:45 - 09:30)', 'Period 3 (10:00 - 10:45)', 'Period 4 (11:00 - 11:45)'];
 
   String _selectedClass = 'Class 8A';
-  String _selectedSession = 'Morning';
+  final String _selectedSubject = 'Mathematics';
+  final String _selectedPeriod = 'Period 1 (08:00 - 08:45)';
 
   final List<String> _classes = [
     'Class 8A',
@@ -21,17 +32,77 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     'Class 9A',
     'Class 9B',
   ];
-  final List<String> _sessions = ['Morning', 'Afternoon'];
+  final List<String> _subjects = [
+    'Mathematics',
+    'Science',
+    'English',
+    'Physics',
+    'Chemistry',
+  ];
+  final List<String> _periods = [
+    'Period 1 (08:00 - 08:45)',
+    'Period 2 (08:45 - 09:30)',
+    'Period 3 (10:00 - 10:45)',
+    'Period 4 (11:00 - 11:45)',
+  ];
 
   final List<Map<String, dynamic>> _students = [
-    {'name': 'Alice Johnson', 'rollNo': '001', 'attendance': 'present'},
-    {'name': 'Brian Smith', 'rollNo': '002', 'attendance': 'present'},
-    {'name': 'Carol Davis', 'rollNo': '003', 'attendance': 'absent'},
-    {'name': 'David Wilson', 'rollNo': '004', 'attendance': 'present'},
-    {'name': 'Emma Brown', 'rollNo': '005', 'attendance': 'present'},
-    {'name': 'Frank Miller', 'rollNo': '006', 'attendance': 'present'},
-    {'name': 'Grace Lee', 'rollNo': '007', 'attendance': 'present'},
-    {'name': 'Henry Taylor', 'rollNo': '008', 'attendance': 'absent'},
+    {
+      'name': 'Alice Johnson',
+      'rollNo': '001',
+      'photo':
+          'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'present',
+    },
+    {
+      'name': 'Brian Smith',
+      'rollNo': '002',
+      'photo':
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'present',
+    },
+    {
+      'name': 'Carol Davis',
+      'rollNo': '003',
+      'photo':
+          'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'absent',
+    },
+    {
+      'name': 'David Wilson',
+      'rollNo': '004',
+      'photo':
+          'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'late',
+    },
+    {
+      'name': 'Emma Brown',
+      'rollNo': '005',
+      'photo':
+          'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'present',
+    },
+    {
+      'name': 'Frank Miller',
+      'rollNo': '006',
+      'photo':
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'present',
+    },
+    {
+      'name': 'Grace Lee',
+      'rollNo': '007',
+      'photo':
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'present',
+    },
+    {
+      'name': 'Henry Taylor',
+      'rollNo': '008',
+      'photo':
+          'https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=100&h=100&fit=crop&crop=face',
+      'attendance': 'absent',
+    },
   ];
 
   void _updateAttendance(int index, String status) {
@@ -57,43 +128,56 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   }
 
   void _saveAttendance() {
+    // Show success dialog
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: primaryColor, size: 28),
-            const SizedBox(width: 12),
-            const Text(
-              "Attendance Saved",
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.check_circle_rounded, color: primaryColor, size: 28),
+              SizedBox(width: 12),
+              Text(
+                "Attendance Saved",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E293B),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            "Attendance for $_selectedClass - $_selectedSubject has been successfully saved.",
+            style: TextStyle(fontSize: 16, color: const Color(0xFF64748B)),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                "OK",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: primaryColor,
+                ),
               ),
             ),
           ],
-        ),
-        content: Text(
-          "Attendance for $_selectedClass has been successfully saved.",
-          style: const TextStyle(fontSize: 16, color: Color(0xFF64748B)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              "OK",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: primaryColor,
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
+
+    // You can add your actual save logic here
+    // For example: API call to save attendance data
+    print('Saving attendance for $_selectedClass - $_selectedSubject');
+    print('Period: $_selectedPeriod');
+    print('Students: $_students');
   }
 
   @override
@@ -107,9 +191,15 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
+            // Header Section
             SliverToBoxAdapter(child: _buildHeader(isSmall)),
+
+            // Class Selector Section
             SliverToBoxAdapter(child: _buildClassSelector(isSmall)),
 
+            // Statistics Cards Section
+
+            // Quick Actions Section
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.all(isSmall ? 16 : 20),
@@ -117,16 +207,29 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 child: _buildQuickActions(isSmall),
               ),
             ),
+
+            // Student List Header
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isSmall ? 16 : 20,
-                  0,
-                  isSmall ? 16 : 20,
-                  isSmall ? 20 : 24,
-                ),
-                child: _buildStudentListContainer(isSmall),
+                padding: EdgeInsets.all(isSmall ? 16 : 20),
+
+                child: _buildStudentListHeader(isSmall),
               ),
+            ),
+
+            // Student List
+            SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    isSmall ? 16 : 20,
+                    0,
+                    isSmall ? 16 : 20,
+                    isSmall ? 12 : 16,
+                  ),
+                  child: _buildStudentCard(_students[index], index, isSmall),
+                );
+              }, childCount: _students.length),
             ),
             SliverToBoxAdapter(
               child: Padding(
@@ -134,20 +237,99 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
                 child: _buildStatisticsCards(isSmall),
               ),
             ),
+
+            // Save Attendance Button Section
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   isSmall ? 16 : 20,
-                  0,
+                  isSmall ? 16 : 20,
                   isSmall ? 16 : 20,
                   isSmall ? 20 : 24,
                 ),
                 child: _buildSaveAttendanceButton(isSmall),
               ),
             ),
+
+            // Bottom Padding
             const SliverToBoxAdapter(child: SizedBox(height: 40)),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSaveAttendanceButton(bool isSmall) {
+    return Container(
+      padding: EdgeInsets.all(isSmall ? 16 : 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.assignment_turned_in_rounded,
+                color: primaryColor,
+                size: 20,
+              ),
+              SizedBox(width: 8),
+              Text(
+                "Save Attendance",
+                style: TextStyle(
+                  fontSize: isSmall ? 16 : 18,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF1E293B),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: isSmall ? 16 : 20),
+          ElevatedButton(
+            onPressed: _saveAttendance,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              elevation: 0,
+              minimumSize: const Size(double.infinity, 60),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.save_rounded, size: 24),
+                SizedBox(width: 12),
+                Text(
+                  'Save Attendance',
+                  style: TextStyle(
+                    fontSize: isSmall ? 16 : 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: isSmall ? 8 : 12),
+          Text(
+            'Save the attendance records for $_selectedClass - $_selectedSubject',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: isSmall ? 12 : 13,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -308,7 +490,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   ) {
     return Row(
       children: [
-        Container(
+        SizedBox(
           width: isSmall ? 80 : 90,
           child: Text(
             label,
@@ -543,45 +725,6 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
   }
 
-  // ────────────────────── STUDENT LIST FROM 2ND CODE ──────────────────────
-  Widget _buildStudentListContainer(bool isSmall) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Header
-          _buildStudentListHeader(isSmall),
-          // Student List
-          ..._students.asMap().entries.map((entry) {
-            final index = entry.key;
-            final student = entry.value;
-            final bool isLast = index == _students.length - 1;
-            return Container(
-              decoration: BoxDecoration(
-                border: isLast
-                    ? null
-                    : const Border(
-                        bottom: BorderSide(color: Color(0xFFF1F5F9)),
-                      ),
-              ),
-              child: _buildStudentCard(student, index, isSmall),
-            );
-          }).toList(),
-        ],
-      ),
-    );
-  }
-
   Widget _buildStudentListHeader(bool isSmall) {
     return Container(
       padding: EdgeInsets.symmetric(
@@ -639,6 +782,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     Color color = status == 'Present'
         ? const Color(0xFF10B981)
         : const Color(0xFFEF4444);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
@@ -662,13 +806,19 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     bool isSmall,
   ) {
     final attendance = student['attendance'] as String;
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isSmall ? 16 : 20,
         vertical: isSmall ? 16 : 18,
       ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: const Color(0xFFF1F5F9))),
+      ),
       child: Row(
         children: [
+          // Student Number
           Expanded(
             flex: 1,
             child: Text(
@@ -680,6 +830,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               ),
             ),
           ),
+
+          // Student Name
           Expanded(
             flex: 3,
             child: Text(
@@ -692,6 +844,8 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+
+          // Attendance Controls
           Expanded(
             flex: 2,
             child: Row(
@@ -727,6 +881,7 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
         ? const Color(0xFF10B981)
         : const Color(0xFFEF4444);
     String label = type == 'present' ? 'P' : 'A';
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -758,78 +913,36 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
     );
   }
 
-  // ────────────────────── SAVE ATTENDANCE BUTTON FROM 2ND CODE ──────────────────────
-  Widget _buildSaveAttendanceButton(bool isSmall) {
-    return Container(
-      padding: EdgeInsets.all(isSmall ? 16 : 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.assignment_turned_in_rounded,
-                color: primaryColor,
-                size: 20,
-              ),
-              SizedBox(width: 8),
-              Text(
-                "Save Attendance",
-                style: TextStyle(
-                  fontSize: isSmall ? 16 : 18,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1E293B),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: isSmall ? 16 : 20),
-          ElevatedButton(
-            onPressed: _saveAttendance,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              elevation: 0,
-              minimumSize: const Size(double.infinity, 60),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.save_rounded, size: 24),
-                SizedBox(width: 12),
-                Text(
-                  'Save Attendance',
-                  style: TextStyle(
-                    fontSize: isSmall ? 16 : 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+  Widget _buildAttendanceControl(
+    String type,
+    IconData icon,
+    Color color,
+    bool isSelected,
+    VoidCallback onTap,
+    bool isSmall,
+  ) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          width: isSmall ? 36 : 40,
+          height: isSmall ? 36 : 40,
+          decoration: BoxDecoration(
+            color: isSelected ? color : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected ? color : const Color(0xFFE2E8F0),
+              width: isSelected ? 2 : 1,
             ),
           ),
-          SizedBox(height: isSmall ? 8 : 12),
-          Text(
-            'Save the attendance records for $_selectedClass',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: isSmall ? 12 : 13,
-              color: const Color(0xFF64748B),
-            ),
+          child: Icon(
+            icon,
+            color: isSelected ? Colors.white : color,
+            size: isSmall ? 16 : 18,
           ),
-        ],
+        ),
       ),
     );
   }

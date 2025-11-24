@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:student_management/features/chat/teacher_chat_list_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class TeacherHomeScreen extends StatefulWidget {
   const TeacherHomeScreen({super.key});
@@ -14,7 +14,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   final Color backgroundColor = const Color(0xFFF8FAFC);
   final Color surfaceColor = Colors.white;
 
-  int _currentIndex = 0;
+  final int _currentIndex = 0;
   bool _showAIOptions = false;
 
   // Notification data for teacher
@@ -1262,12 +1262,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
             isSmall: isSmall,
             onTap: () {
               // Navigate to Teacher Chat List Screen
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const TeacherChatListScreen(),
-                ),
-              );
+              Navigator.pushNamed(context, AppRoutes.teacherChatList);
             },
           ),
         ],
@@ -1797,7 +1792,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -1937,7 +1932,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ],
         ),
       ),

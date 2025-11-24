@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'reset_password_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class OtpScreen extends StatefulWidget {
   final String email;
@@ -17,7 +17,6 @@ class OtpScreen extends StatefulWidget {
 
 class _OtpScreenState extends State<OtpScreen> {
   bool _isLoading = false;
-  bool _isSuccess = false;
 
   // OTP fields
   final List<TextEditingController> _otpControllers = List.generate(
@@ -67,12 +66,10 @@ class _OtpScreenState extends State<OtpScreen> {
       setState(() => _isLoading = false);
 
       // Navigate to Reset Password Screen
-      Navigator.push(
+      Navigator.pushNamed(
         context,
-        MaterialPageRoute(
-          builder: (context) =>
-              ResetPasswordScreen(email: widget.email, otp: _enteredOtp),
-        ),
+        AppRoutes.resetPassword,
+        arguments: {'email': widget.email, 'otp': _enteredOtp},
       );
     }
   }
@@ -94,10 +91,6 @@ class _OtpScreenState extends State<OtpScreen> {
 
   String get _enteredOtp {
     return _otpControllers.map((controller) => controller.text).join();
-  }
-
-  void _handleBackToLogin() {
-    Navigator.of(context).pop();
   }
 
   void _handleResendOtp() async {

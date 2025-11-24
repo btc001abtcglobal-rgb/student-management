@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'otp_screen.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -29,14 +29,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() => _isLoading = false);
 
       // Navigate to OTP screen
-      Navigator.push(
+      Navigator.pushNamed(
         context,
-        MaterialPageRoute(
-          builder: (context) => OtpScreen(
-            email: _emailController.text,
-            onBackToEmail: () => Navigator.pop(context),
-          ),
-        ),
+        AppRoutes.otp,
+        arguments: {
+          'email': _emailController.text,
+          'onBackToEmail': () => Navigator.pop(context),
+        },
       );
     }
   }
