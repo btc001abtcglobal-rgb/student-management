@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/student_model.dart';
+import '../../data/models/student_model.dart';
 
 // Colors
 const Color primaryColor = Color(0xFF013FC2);

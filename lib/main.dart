@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:student_management/core/di/injection.dart';
 import 'package:student_management/core/routes/app_routes.dart';
 import 'package:student_management/core/theme/app_theme.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  // Ensure Flutter bindings are initialized
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize dependency injection
+  await setupDependencyInjection();
+
+  // Run app with Riverpod ProviderScope
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {

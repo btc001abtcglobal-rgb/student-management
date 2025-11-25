@@ -1,6 +1,6 @@
 // section_students_screen.dart
 import 'package:flutter/material.dart';
-import 'package:student_management/features/academics/presentation/admin/student_profile_screen.dart';
+import 'package:student_management/features/student/presentation/screens/student_profile_screen.dart';
 
 class SectionStudentsScreen extends StatefulWidget {
   final String className;

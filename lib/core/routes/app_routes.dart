@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:student_management/features/AI/presentation/screens/admin_ai_screen.dart';
-import 'package:student_management/features/academics/presentation/admin/add_student_screen.dart';
+import 'package:student_management/features/student/presentation/screens/add_student_screen.dart';
 import 'package:student_management/features/academics/presentation/admin/attendance_screen.dart';
-import 'package:student_management/features/academics/presentation/admin/section_students_screen.dart';
-import 'package:student_management/features/academics/presentation/admin/student_profile_screen.dart';
-import 'package:student_management/features/academics/presentation/admin/students_screen.dart';
+import 'package:student_management/features/student/presentation/screens/section_students_screen.dart';
+import 'package:student_management/features/student/presentation/screens/student_profile_screen.dart';
+import 'package:student_management/features/student/presentation/screens/students_screen.dart';
 import 'package:student_management/features/academics/presentation/admin/teachers_screen.dart';
 import 'package:student_management/features/academics/presentation/parent/parents_attendance_screen.dart';
 import 'package:student_management/features/academics/presentation/parent/parents_homeworks_screen.dart';
 import 'package:student_management/features/academics/presentation/parent/parents_marks_screen.dart';
-import 'package:student_management/features/academics/presentation/student/student_academics_screen.dart';
+import 'package:student_management/features/student/presentation/screens/student_academics_screen.dart';
 import 'package:student_management/features/academics/presentation/teacher/teacher_academics_screen.dart';
 import 'package:student_management/features/academics/presentation/teacher/teacher_attendance_screen.dart';
 import 'package:student_management/features/auth/presentation/admin_profile_screen.dart';
@@ -23,8 +23,8 @@ import 'package:student_management/features/auth/presentation/teacher_profile_sc
 import 'package:student_management/features/chat/teacher_chat_list_screen.dart';
 import 'package:student_management/features/chat/teacher_chat_screen.dart';
 import 'package:student_management/features/dashboard/student_dashboard_screen.dart';
-import 'package:student_management/features/navigation/admin/admin_main_screen.dart';
-import 'package:student_management/features/navigation/parent/parent_main_screen.dart';
+import 'package:student_management/core/navigation/screens/admin_main_screen.dart';
+import 'package:student_management/core/navigation/screens/parent_main_screen.dart';
 
 class AppRoutes {
   // Core & Auth Routes

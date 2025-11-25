@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:student_management/features/academics/presentation/admin/add_teacher_screen.dart';
+import 'package:student_management/features/academics/presentation/admin/teacher_details_screen.dart';
 
 // Data Models
 class Teacher {
@@ -737,20 +739,23 @@ class _TeachersScreenState extends State<TeachersScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 25,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Row(
         children: [
+          // Back button
           _IconButtonWidget(
             icon: Icons.arrow_back_rounded,
             isSmall: isSmall,
             onTap: () => Navigator.of(context).pop(),
           ),
           const SizedBox(width: 16),
+
+          // Title & Subtitle
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -758,33 +763,39 @@ class _TeachersScreenState extends State<TeachersScreen> {
                 Text(
                   "Teacher Management",
                   style: TextStyle(
-                    fontSize: isSmall ? 17 : 19,
-                    fontWeight: FontWeight.w700,
+                    fontSize: isSmall ? 18 : 20,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
+                    letterSpacing: 0.3,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   "Manage all teaching staff",
                   style: TextStyle(
-                    fontSize: isSmall ? 12 : 13,
-                    color: AppColors.textSecondary,
+                    fontSize: isSmall ? 11 : 12.5,
+                    color: AppColors.textSecondary.withOpacity(0.7),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 16),
-          _IconButtonWidget(
-            icon: Icons.filter_list_rounded,
-            isSmall: isSmall,
-            onTap: _showAdvancedFilterDialog,
-          ),
-          const SizedBox(width: 10),
-          _IconButtonWidget(
-            icon: Icons.more_vert_rounded,
-            isSmall: isSmall,
-            onTap: _showMoreOptions,
+
+          // Filter & More buttons
+          Row(
+            children: [
+              _IconButtonWidget(
+                icon: Icons.filter_list_rounded,
+                isSmall: isSmall,
+                onTap: _showAdvancedFilterDialog,
+              ),
+              const SizedBox(width: 10),
+              _IconButtonWidget(
+                icon: Icons.more_vert_rounded,
+                isSmall: isSmall,
+                onTap: _showMoreOptions,
+              ),
+            ],
           ),
         ],
       ),
@@ -1290,191 +1301,209 @@ class _TeachersScreenState extends State<TeachersScreen> {
 
   // TEACHER CARD
   Widget _buildTeacherCard(Teacher teacher, bool isSmall) {
-    return Container(
-      padding: EdgeInsets.all(isSmall ? 16 : 20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceColor,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Avatar
-          Container(
-            width: isSmall ? 45 : 50,
-            height: isSmall ? 45 : 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: AppColors.backgroundColor,
-            ),
-            clipBehavior: Clip.hardEdge,
-            child: Image.network(
-              teacher.avatar,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: AppColors.backgroundColor,
-                  child: Icon(Icons.person, color: AppColors.textSecondary),
-                );
-              },
+    return GestureDetector(
+      onTap: () {
+        // Use the current context from the widget
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TeacherDetailsPage(
+              teacher: teacher,
+              className: "11", // You need to provide the actual class name
+              sectionName: "A", // You need to provide the actual section name
             ),
           ),
+        );
+      },
+      child: Container(
+        padding: EdgeInsets.all(isSmall ? 16 : 20),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceColor,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 15,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Avatar
+            Container(
+              width: isSmall ? 45 : 50,
+              height: isSmall ? 45 : 50,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: AppColors.backgroundColor,
+              ),
+              clipBehavior: Clip.hardEdge,
+              child: Image.network(
+                teacher.avatar,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: AppColors.backgroundColor,
+                    child: Icon(Icons.person, color: AppColors.textSecondary),
+                  );
+                },
+              ),
+            ),
 
-          const SizedBox(width: 16),
+            const SizedBox(width: 16),
 
-          // Teacher Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name and Employee ID
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        teacher.name,
-                        style: TextStyle(
-                          fontSize: isSmall ? 16 : 17,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+            // Teacher Info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Name and Employee ID
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          teacher.name,
+                          style: TextStyle(
+                            fontSize: isSmall ? 16 : 17,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundColor,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          teacher.employeeId,
+                          style: TextStyle(
+                            fontSize: 9,
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.backgroundColor,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        teacher.employeeId,
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+
+                  // Subject, Department, Designation
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 2,
+                    children: [
+                      Text(
+                        teacher.subject,
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: isSmall ? 11 : 12,
                           color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
+                      Text(
+                        '•',
+                        style: TextStyle(
+                          fontSize: isSmall ? 11 : 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        teacher.department,
+                        style: TextStyle(
+                          fontSize: isSmall ? 11 : 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        '•',
+                        style: TextStyle(
+                          fontSize: isSmall ? 11 : 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        teacher.designation,
+                        style: TextStyle(
+                          fontSize: isSmall ? 11 : 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
 
-                // Subject, Department, Designation
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 2,
-                  children: [
-                    Text(
-                      teacher.subject,
-                      style: TextStyle(
-                        fontSize: isSmall ? 11 : 12,
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Text(
-                      '•',
-                      style: TextStyle(
-                        fontSize: isSmall ? 11 : 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      teacher.department,
-                      style: TextStyle(
-                        fontSize: isSmall ? 11 : 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '•',
-                      style: TextStyle(
-                        fontSize: isSmall ? 11 : 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      teacher.designation,
-                      style: TextStyle(
-                        fontSize: isSmall ? 11 : 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-
-                // Class and Experience
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 6,
-                  children: [
-                    if (teacher.classTeacher != 'Not Assigned')
+                  // Class and Experience
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    children: [
+                      if (teacher.classTeacher != 'Not Assigned')
+                        _InfoChip(
+                          icon: Icons.class_rounded,
+                          text: teacher.classTeacher,
+                          isSmall: isSmall,
+                        ),
                       _InfoChip(
-                        icon: Icons.class_rounded,
-                        text: teacher.classTeacher,
+                        icon: Icons.work_outline_rounded,
+                        text: teacher.experience,
                         isSmall: isSmall,
                       ),
-                    _InfoChip(
-                      icon: Icons.work_outline_rounded,
-                      text: teacher.experience,
-                      isSmall: isSmall,
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Status and Actions
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(teacher.status).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _getStatusText(teacher.status),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: _getStatusColor(teacher.status),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _ActionButton(
+                      icon: Icons.email_rounded,
+                      onTap: () => _sendEmail(teacher),
+                    ),
+                    const SizedBox(width: 8),
+                    _ActionButton(
+                      icon: Icons.more_vert_rounded,
+                      onTap: () => _showTeacherOptions(teacher),
                     ),
                   ],
                 ),
               ],
             ),
-          ),
-
-          // Status and Actions
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(teacher.status).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  _getStatusText(teacher.status),
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: _getStatusColor(teacher.status),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  _ActionButton(
-                    icon: Icons.email_rounded,
-                    onTap: () => _sendEmail(teacher),
-                  ),
-                  const SizedBox(width: 8),
-                  _ActionButton(
-                    icon: Icons.more_vert_rounded,
-                    onTap: () => _showTeacherOptions(teacher),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1875,23 +1904,11 @@ class _TeachersScreenState extends State<TeachersScreen> {
     });
   }
 
+  // In your TeachersScreen, update the _addNewTeacher method:
   void _addNewTeacher() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add New Teacher'),
-        content: const Text('This will open the teacher registration form.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Continue'),
-          ),
-        ],
-      ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AddTeacherScreen()),
     );
   }
 

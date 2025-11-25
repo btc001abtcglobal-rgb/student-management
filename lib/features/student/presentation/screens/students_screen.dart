@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:student_management/features/academics/presentation/admin/add_student_screen.dart';
-import 'package:student_management/features/academics/presentation/admin/student_profile_screen.dart';
-import 'package:student_management/features/academics/presentation/admin/models/student_model.dart';
-import 'package:student_management/features/academics/presentation/admin/widgets/student_components.dart';
+import 'add_student_screen.dart';
+import 'student_profile_screen.dart';
+import '../../data/models/student_model.dart';
+import '../widgets/student_components.dart';
+
 import 'section_students_screen.dart';
 
 class StudentsScreen extends StatefulWidget {

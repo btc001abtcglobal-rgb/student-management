@@ -14,8 +14,6 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
   final Color surfaceColor = Colors.white;
 
   // Sample chat data
-  // In your teacher_chat_list_screen.dart, update the _chats list to ensure all fields have values:
-
   final List<Map<String, dynamic>> _chats = [
     {
       'id': '1',
@@ -63,7 +61,7 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
       'lastMessage': 'Maria: Does anyone have the science notes?',
       'time': '2 days ago',
       'unreadCount': 5,
-      'isOnline': false, // Changed from null to false for groups
+      'isOnline': false,
       'isPinned': false,
       'isGroup': true,
       'messageType': 'text',
@@ -90,7 +88,7 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
       'lastMessage': 'Mr. Smith: Meeting at 3 PM today',
       'time': '1 week ago',
       'unreadCount': 0,
-      'isOnline': false, // Changed from null to false for groups
+      'isOnline': false,
       'isPinned': false,
       'isGroup': true,
       'messageType': 'text',
@@ -98,6 +96,237 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
           'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150&h=150&fit=crop&crop=face',
     },
   ];
+
+  void _showNewChatOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => Container(
+        margin: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(22),
+            topRight: Radius.circular(22),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.15),
+              blurRadius: 20,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Drag handle
+            Container(
+              margin: const EdgeInsets.only(top: 12, bottom: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+
+            // Header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      color: primaryColor,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      "New Message",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Color(0xFF64748B),
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Options List
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Column(
+                children: [
+                  // Start New Individual Chat
+                  _buildOptionTile(
+                    icon: Icons.person_add_rounded,
+                    title: "Start New Individual Chat",
+                    subtitle: "Message a parent or student",
+                    iconColor: const Color(0xFF6366F1),
+                    onTap: _startNewChat,
+                  ),
+
+                  // Create Group Chat
+                  _buildOptionTile(
+                    icon: Icons.group_add_rounded,
+                    title: "Create Group Chat",
+                    subtitle: "Create a group with multiple parents",
+                    iconColor: const Color(0xFF3B82F6),
+                    onTap: _createGroup,
+                  ),
+
+                  // Search Contacts
+                  _buildOptionTile(
+                    icon: Icons.search_rounded,
+                    title: "Search Contacts",
+                    subtitle: "Find and message contacts",
+                    iconColor: const Color(0xFF8B5CF6),
+                    onTap: _searchContacts,
+                  ),
+
+                  // Invite Parent
+                  _buildOptionTile(
+                    icon: Icons.person_outline_rounded,
+                    title: "Invite Parent",
+                    subtitle: "Invite a parent to join the platform",
+                    iconColor: const Color(0xFF10B981),
+                    onTap: _inviteParent,
+                  ),
+
+                  // Scan QR to Start Chat
+                  _buildOptionTile(
+                    icon: Icons.qr_code_rounded,
+                    title: "Scan QR to Start Chat",
+                    subtitle: "Scan a QR code to connect",
+                    iconColor: const Color(0xFFF59E0B),
+                    onTap: _scanQRCode,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOptionTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color iconColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          Navigator.pop(context);
+          onTap();
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFFCBD5E1),
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Handler methods
+  void _startNewChat() {
+    // Implement start new individual chat functionality
+    print("Starting new individual chat...");
+    // Navigator.pushNamed(context, AppRoutes.newIndividualChat);
+  }
+
+  void _createGroup() {
+    // Implement create group chat functionality
+    print("Creating group chat...");
+    // Navigator.pushNamed(context, AppRoutes.createGroup);
+  }
+
+  void _searchContacts() {
+    // Implement search contacts functionality
+    print("Searching contacts...");
+    // Navigator.pushNamed(context, AppRoutes.searchContacts);
+  }
+
+  void _inviteParent() {
+    // Implement invite parent functionality
+    print("Inviting parent...");
+    // Navigator.pushNamed(context, AppRoutes.inviteParent);
+  }
+
+  void _scanQRCode() {
+    // Implement scan QR code functionality
+    print("Scanning QR code...");
+    // Navigator.pushNamed(context, AppRoutes.scanQR);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,15 +415,22 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
             ),
           ),
 
-          // New Message Button
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: primaryColor,
-              borderRadius: BorderRadius.circular(12),
+          // New Message Button - UPDATED with _showNewChatOptions
+          GestureDetector(
+            onTap: _showNewChatOptions,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.add_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
-            child: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
           ),
         ],
       ),

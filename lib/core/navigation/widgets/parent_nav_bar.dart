@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'parent_nav_controller.dart';
+import 'package:student_management/core/navigation/controllers/parent_nav_controller.dart';
 
 class ParentNavBar extends StatelessWidget {
   final ParentNavController controller;

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'admin_nav_controller.dart';
+import 'package:student_management/core/navigation/controllers/admin_nav_controller.dart';
 
 class AdminNavBar extends StatelessWidget {
   final AdminNavController controller;

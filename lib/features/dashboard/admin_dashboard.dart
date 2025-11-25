@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:student_management/core/routes/app_routes.dart';
 
 // Color constants - extracted for reusability and maintainability
 class AppColors {
@@ -1502,11 +1503,24 @@ class _HeaderWidget extends StatelessWidget {
           const SizedBox(width: 16),
           const Expanded(child: _HeaderTitleWidget()),
           const SizedBox(width: 16),
+
           // Notification Icon
           _IconButtonWidget(
             icon: Icons.notifications_none_rounded,
             isSmall: isSmall,
             onTap: () => _showNotificationsPopup(context),
+          ),
+
+          const SizedBox(width: 12),
+
+          // Chat Icon
+          _IconButtonWidget(
+            icon: Icons.chat_bubble_outline_rounded,
+            isSmall: isSmall,
+            onTap: () {
+              // TODO: navigation or popup
+              Navigator.pushNamed(context, AppRoutes.teacherChatList);
+            },
           ),
         ],
       ),
@@ -1958,14 +1972,12 @@ class _TodaysEventsWidget extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              ...events
-                  .map(
-                    (event) => Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: _EventItemWidget(event: event, isSmall: isSmall),
-                    ),
-                  )
-                  ,
+              ...events.map(
+                (event) => Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: _EventItemWidget(event: event, isSmall: isSmall),
+                ),
+              ),
               const SizedBox(height: 8),
               _AddEventButtonWidget(onTap: onAddEvent),
             ],
@@ -2013,6 +2025,286 @@ class _EventItemWidget extends StatelessWidget {
 
   const _EventItemWidget({required this.event, required this.isSmall});
 
+  void _showEventPopup(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 25,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with gradient background
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      event.type == 'meeting'
+                          ? AppColors.info.withOpacity(0.9)
+                          : AppColors.success.withOpacity(0.9),
+                      event.type == 'meeting'
+                          ? AppColors.info
+                          : AppColors.success,
+                    ],
+                  ),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        event.type == 'meeting'
+                            ? Icons.people_alt_rounded
+                            : Icons.event_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            event.title,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              event.type == 'meeting' ? 'MEETING' : 'EVENT',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Event Details
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Location
+                    _buildDetailItem(
+                      icon: Icons.location_on_rounded,
+                      title: 'Location',
+                      value: event.location,
+                      iconColor: AppColors.info,
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Time
+                    _buildDetailItem(
+                      icon: Icons.access_time_rounded,
+                      title: 'Time',
+                      value: event.time,
+                      iconColor: AppColors.warning,
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Status
+                    _buildDetailItem(
+                      icon: Icons.circle_rounded,
+                      title: 'Status',
+                      value: 'Scheduled',
+                      iconColor: AppColors.success,
+                      iconSize: 12,
+                    ),
+                  ],
+                ),
+              ),
+
+              // Action Buttons
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: Colors.grey.shade200, width: 1),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          side: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        child: const Text(
+                          'Close',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          _addToCalendar(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: event.type == 'meeting'
+                              ? AppColors.info
+                              : AppColors.success,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_today_rounded, size: 18),
+                            SizedBox(width: 6),
+                            Text(
+                              'Add to Calendar',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailItem({
+    required IconData icon,
+    required String title,
+    required String value,
+    required Color iconColor,
+    double iconSize = 20,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: iconColor, size: iconSize),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _addToCalendar(BuildContext context) {
+    // Add to calendar action (placeholder)
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('"${event.title}" added to calendar'),
+        backgroundColor: event.type == 'meeting'
+            ? AppColors.info
+            : AppColors.success,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final Color eventColor = event.type == 'meeting'
@@ -2022,63 +2314,77 @@ class _EventItemWidget extends StatelessWidget {
         ? Icons.people_alt_rounded
         : Icons.event_rounded;
 
-    return Container(
-      padding: EdgeInsets.all(isSmall ? 14 : 16),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: eventColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
+    return GestureDetector(
+      onTap: () => _showEventPopup(context),
+      child: Container(
+        padding: EdgeInsets.all(isSmall ? 14 : 16),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-            child: Icon(eventIcon, color: eventColor, size: isSmall ? 18 : 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  event.title,
-                  style: TextStyle(
-                    fontSize: isSmall ? 14 : 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  event.location,
-                  style: TextStyle(
-                    fontSize: isSmall ? 12 : 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: eventColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              event.time,
-              style: TextStyle(
-                fontSize: isSmall ? 11 : 12,
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: eventColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                eventIcon,
                 color: eventColor,
-                fontWeight: FontWeight.w600,
+                size: isSmall ? 18 : 20,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event.title,
+                    style: TextStyle(
+                      fontSize: isSmall ? 14 : 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    event.location,
+                    style: TextStyle(
+                      fontSize: isSmall ? 12 : 13,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: eventColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                event.time,
+                style: TextStyle(
+                  fontSize: isSmall ? 11 : 12,
+                  color: eventColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2183,17 +2489,15 @@ class _RecentActivitiesWidget extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              ...activities
-                  .map(
-                    (activity) => Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: _ActivityItemWidget(
-                        activity: activity,
-                        isSmall: isSmall,
-                      ),
-                    ),
-                  )
-                  ,
+              ...activities.map(
+                (activity) => Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: _ActivityItemWidget(
+                    activity: activity,
+                    isSmall: isSmall,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -2239,61 +2543,254 @@ class _ActivityItemWidget extends StatelessWidget {
 
   const _ActivityItemWidget({required this.activity, required this.isSmall});
 
+  void _showActivityPopup(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 25,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with colored background
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: activity.color,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(activity.icon, color: Colors.white, size: 28),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            activity.action,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            activity.description,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Activity Details
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDetailItem(
+                      icon: Icons.description_rounded,
+                      title: 'Action',
+                      value: activity.action,
+                      iconColor: activity.color,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDetailItem(
+                      icon: Icons.info_rounded,
+                      title: 'Description',
+                      value: activity.description,
+                      iconColor: AppColors.textSecondary,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildDetailItem(
+                      icon: Icons.access_time_rounded,
+                      title: 'Time',
+                      value: activity.time,
+                      iconColor: AppColors.warning,
+                    ),
+                  ],
+                ),
+              ),
+
+              // Close Button
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 16,
+                ),
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: activity.color,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'Close',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailItem({
+    required IconData icon,
+    required String title,
+    required String value,
+    required Color iconColor,
+    double iconSize = 20,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: iconColor, size: iconSize),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(isSmall ? 14 : 16),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: activity.color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
+    return GestureDetector(
+      onTap: () => _showActivityPopup(context),
+      child: Container(
+        padding: EdgeInsets.all(isSmall ? 14 : 16),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: activity.color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                activity.icon,
+                color: activity.color,
+                size: isSmall ? 18 : 20,
+              ),
             ),
-            child: Icon(
-              activity.icon,
-              color: activity.color,
-              size: isSmall ? 18 : 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  activity.action,
-                  style: TextStyle(
-                    fontSize: isSmall ? 14 : 15,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    activity.action,
+                    style: TextStyle(
+                      fontSize: isSmall ? 14 : 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  activity.description,
-                  style: TextStyle(
-                    fontSize: isSmall ? 12 : 13,
-                    color: AppColors.textSecondary,
+                  const SizedBox(height: 4),
+                  Text(
+                    activity.description,
+                    style: TextStyle(
+                      fontSize: isSmall ? 12 : 13,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Text(
-            activity.time,
-            style: TextStyle(
-              fontSize: isSmall ? 11 : 12,
-              color: AppColors.textSecondary,
+            Text(
+              activity.time,
+              style: TextStyle(
+                fontSize: isSmall ? 11 : 12,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
