@@ -1241,7 +1241,7 @@ Widget _buildNotificationItem(
 }
 
 // RIGHT SIDE DRAWER FOR ADMIN
-Widget _buildAdminDrawer(bool isSmall) {
+Widget _buildAdminDrawer(bool isSmall, BuildContext context) {
   return Drawer(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
@@ -1328,41 +1328,49 @@ Widget _buildAdminDrawer(bool isSmall) {
                     title: "Dashboard",
                     isSelected: true,
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.people_alt_rounded,
                     title: "Student Management",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.school_rounded,
                     title: "Teacher Management",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.assignment_rounded,
                     title: "Attendance",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.attach_money_rounded,
                     title: "Fee Management",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.calendar_today_rounded,
                     title: "Events & Calendar",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.analytics_rounded,
                     title: "Reports & Analytics",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.notifications_rounded,
                     title: "Notifications",
                     isSmall: isSmall,
+                    context: context,
                   ),
 
                   const SizedBox(height: 20),
@@ -1373,11 +1381,13 @@ Widget _buildAdminDrawer(bool isSmall) {
                     icon: Icons.settings_rounded,
                     title: "Settings",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.help_rounded,
                     title: "Help & Support",
                     isSmall: isSmall,
+                    context: context,
                   ),
                   _buildDrawerItem(
                     icon: Icons.logout_rounded,
@@ -1385,6 +1395,7 @@ Widget _buildAdminDrawer(bool isSmall) {
                     isSmall: isSmall,
                     textColor: const Color(0xFFEF4444),
                     iconColor: const Color(0xFFEF4444),
+                    context: context,
                   ),
                 ],
               ),
@@ -1404,6 +1415,7 @@ Widget _buildDrawerItem({
   required bool isSmall,
   Color? textColor,
   Color? iconColor,
+  required BuildContext context,
 }) {
   return Container(
     margin: const EdgeInsets.symmetric(vertical: 4),
@@ -1454,14 +1466,13 @@ Widget _buildDrawerItem({
       ),
       onTap: () {
         // Handle navigation for each item
-        Navigator.pop(navigatorKey.currentContext!);
+        Navigator.pop(context);
       },
     ),
   );
 }
 
-// Navigation key for drawer
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+// Navigation key removed as it was causing null check errors
 
 // Widget builders - extracted for better organization
 class _HeaderWidget extends StatelessWidget {
@@ -2863,7 +2874,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      endDrawer: _buildAdminDrawer(isSmall),
+      endDrawer: _buildAdminDrawer(isSmall, context),
       body: SafeArea(
         child: Column(
           children: [

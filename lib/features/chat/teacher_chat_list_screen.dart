@@ -39,7 +39,7 @@ class _TeacherChatListScreenState extends State<TeacherChatListScreen> {
       'isPinned': false,
       'messageType': 'text',
       'avatar':
-          'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
     },
     {
       'id': '3',
